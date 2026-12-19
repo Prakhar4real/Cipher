@@ -19,7 +19,7 @@ Document: ${source.documentName}
 Page: ${source.pageNumber}
 
 ${source.text}
-`
+`,
     )
     .join("\n");
 
@@ -96,14 +96,15 @@ Now provide the most useful, accurate, and well-structured answer supported by t
   }
 
   const insufficientPatterns = [
-    /provided sources do not contain enough information/i,
-    /uploaded material does not contain enough information/i,
-    /not enough information.*answer/i,
-    /cannot answer.*provided sources/i,
+    /does not contain enough information/i,
+    /do not contain enough information/i,
+    /not enough information to answer/i,
+    /insufficient information to answer/i,
+    /cannot answer.*(provided|uploaded|available) (material|sources)/i,
   ];
 
   const hasAnswer = !insufficientPatterns.some((pattern) =>
-    pattern.test(answer)
+    pattern.test(answer),
   );
 
   return {

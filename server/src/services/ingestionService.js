@@ -24,7 +24,7 @@ export const ingestDocument = async (documentId) => {
 
     const pages = result.pages.map((page) => ({
       ...page,
-      text: cleanText(page.text)
+      text: cleanText(page.text),
     }));
 
     const chunks = createChunks(pages);
@@ -35,20 +35,20 @@ export const ingestDocument = async (documentId) => {
 
     const chunkDocuments = [];
 
-    for (const chunk of chunks) {
-      const embedding = await generateEmbedding(chunk.text);
+    for (let i = 0; i < chunks.length; i++) {
+      const embedding = await generateEmbedding(chunks[i].text);
 
       chunkDocuments.push({
         documentId: document._id,
-        pageNumber: chunk.pageNumber,
-        chunkIndex: chunk.chunkIndex,
-        text: chunk.text,
-        embedding
+        pageNumber: chunks[i].pageNumber,
+        chunkIndex: chunks[i].chunkIndex,
+        text: chunks[i].text,
+        embedding,
       });
     }
 
     await Chunk.deleteMany({
-      documentId: document._id
+      documentId: document._id,
     });
 
     await Chunk.insertMany(chunkDocuments);
@@ -60,9 +60,11 @@ export const ingestDocument = async (documentId) => {
       documentId: document._id,
       pageCount: pages.length,
       chunkCount: chunkDocuments.length,
-      status: document.status
+      status: document.status,
     };
   } catch (error) {
+    console.error("[INGESTION] Failed:", error);
+
     document.status = "failed";
     await document.save();
 

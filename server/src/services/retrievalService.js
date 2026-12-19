@@ -6,25 +6,20 @@ const VECTOR_INDEX_NAME = "vector_index";
 export const searchSimilarChunks = async (
   queryEmbedding,
   subjectId,
-  limit = 5
+  limit = 5,
 ) => {
   // Find documents belonging only to this subject
   const documents = await Document.find({
-    subjectId
+    subjectId,
   }).select("_id");
 
-  const documentIds = documents.map(
-    (document) => document._id
-  );
+  const documentIds = documents.map((document) => document._id);
 
   if (documentIds.length === 0) {
     return [];
   }
 
-  const numCandidates = Math.max(
-    limit * 10,
-    50
-  );
+  const numCandidates = Math.max(limit * 10, 50);
 
   const results = await Chunk.aggregate([
     {
@@ -36,10 +31,10 @@ export const searchSimilarChunks = async (
         limit,
         filter: {
           documentId: {
-            $in: documentIds
-          }
-        }
-      }
+            $in: documentIds,
+          },
+        },
+      },
     },
     {
       $project: {
@@ -49,35 +44,28 @@ export const searchSimilarChunks = async (
         chunkIndex: 1,
         text: 1,
         score: {
-          $meta: "vectorSearchScore"
-        }
-      }
-    }
+          $meta: "vectorSearchScore",
+        },
+      },
+    },
   ]);
 
-  const documentIdsFromResults = results.map(
-    (result) => result.documentId
-  );
+  const documentIdsFromResults = results.map((result) => result.documentId);
 
   const retrievedDocuments = await Document.find({
     _id: {
-      $in: documentIdsFromResults
-    }
+      $in: documentIdsFromResults,
+    },
   }).select("_id name");
 
   const documentsById = new Map();
 
   for (const document of retrievedDocuments) {
-    documentsById.set(
-      document._id.toString(),
-      document.name
-    );
+    documentsById.set(document._id.toString(), document.name);
   }
 
   return results.map((result) => ({
     ...result,
-    documentName: documentsById.get(
-      result.documentId.toString()
-    )
+    documentName: documentsById.get(result.documentId.toString()),
   }));
 };

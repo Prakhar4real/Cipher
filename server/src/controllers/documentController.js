@@ -1,3 +1,4 @@
+import Chunk from "../models/Chunk.js";
 import Document from "../models/Document.js";
 import Subject from "../models/Subject.js";
 import { uploadFile, deleteFile } from "../services/storageService.js";
@@ -146,6 +147,10 @@ export const deleteDocument = async (req, res) => {
     }
 
     await deleteFile(document.storagePath);
+
+    await Chunk.deleteMany({
+      documentId: document._id,
+    });
 
     await Document.findByIdAndDelete(document._id);
 

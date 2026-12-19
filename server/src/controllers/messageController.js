@@ -45,17 +45,6 @@ export const sendMessage = async (req, res) => {
         chat.subjectId._id,
         5,
       );
-      console.log("Retrieved chunks:", sources.length);
-
-      console.log(
-        "Retrieved content:",
-        sources.map((source) => ({
-          documentName: source.documentName,
-          pageNumber: source.pageNumber,
-          score: source.score,
-          text: source.text.slice(0, 300),
-        })),
-      );
 
       const generationResult = await generateAnswer(content.trim(), sources);
 

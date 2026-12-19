@@ -7,56 +7,41 @@ const splitText = (text) => {
   let start = 0;
 
   while (start < text.length) {
-    let end = start + CHUNK_SIZE;
+    let end = Math.min(start + CHUNK_SIZE, text.length);
 
-    if (end >= text.length) {
-      chunks.push(text.slice(start).trim());
-      break;
-    }
+    if (end < text.length) {
+      let boundary = text.lastIndexOf("\n\n", end);
 
-    // 1. Prefer a paragraph boundary.
-    let boundary = text.lastIndexOf("\n\n", end);
+      if (boundary < start + CHUNK_SIZE * 0.5) {
+        const sentenceBoundary = Math.max(
+          text.lastIndexOf(". ", end),
+          text.lastIndexOf("? ", end),
+          text.lastIndexOf("! ", end)
+        );
 
-    // 2. If no paragraph boundary is available,
-    //    prefer a sentence boundary.
-    if (boundary <= start) {
-      const sentenceBoundary = Math.max(
-        text.lastIndexOf(". ", end),
-        text.lastIndexOf("? ", end),
-        text.lastIndexOf("! ", end)
-      );
+        if (sentenceBoundary >= start + CHUNK_SIZE * 0.5) {
+          boundary = sentenceBoundary + 1;
+        } else {
+          boundary = text.lastIndexOf(" ", end);
+        }
+      }
 
-      if (sentenceBoundary > start) {
-        boundary = sentenceBoundary + 1;
+      if (boundary >= start + CHUNK_SIZE * 0.5) {
+        end = boundary;
       }
     }
 
-    // 3. If no sentence boundary is available,
-    //    prefer a word boundary.
-    if (boundary <= start) {
-      const wordBoundary = text.lastIndexOf(" ", end);
-
-      if (wordBoundary > start) {
-        boundary = wordBoundary;
-      }
-    }
-
-    // 4. Last resort: hard character boundary.
-    if (boundary <= start) {
-      boundary = end;
-    }
-
-    const chunk = text.slice(start, boundary).trim();
+    const chunk = text.slice(start, end).trim();
 
     if (chunk.length > 0) {
       chunks.push(chunk);
     }
 
-    start = boundary - CHUNK_OVERLAP;
-
-    if (start < 0) {
-      start = 0;
+    if (end >= text.length) {
+      break;
     }
+
+    start = end - CHUNK_OVERLAP;
   }
 
   return chunks;

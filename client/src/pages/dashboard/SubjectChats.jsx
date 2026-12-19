@@ -122,6 +122,35 @@ function SubjectChats() {
       event.target.value = "";
     }
   };
+  const handleDeleteDocument = async (documentId, documentName) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${documentName}"? This action cannot be undone.`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`${API_URL}/documents/${documentId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to delete document.");
+      }
+
+      setDocuments((prev) =>
+        prev.filter((document) => document._id !== documentId),
+      );
+    } catch (error) {
+      console.error("Delete document error:", error);
+      alert(error.message || "Unable to delete document.");
+    }
+  };
 
   useEffect(() => {
     const fetchDocuments = async () => {
@@ -342,6 +371,18 @@ function SubjectChats() {
                     >
                       {document.status === "ready" ? "✓" : "•"}
                     </span>
+
+                    <button
+                      className="resource-delete-button"
+                      type="button"
+                      title="Delete resource"
+                      aria-label={`Delete ${document.name}`}
+                      onClick={() =>
+                        handleDeleteDocument(document._id, document.name)
+                      }
+                    >
+                      ×
+                    </button>
                   </div>
                 ))
               )}
