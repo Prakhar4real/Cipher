@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import "./ChatPage.css";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import cipherLogo from "../../assets/cipher-logo.webp";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -22,6 +23,27 @@ function ChatPage() {
   const [sendError, setSendError] = useState("");
 
   const textareaRef = useRef(null);
+  const messagesAreaRef = useRef(null);
+  const [showScrollButton, setShowScrollButton] = useState(false);
+
+  useEffect(() => {
+    const container = messagesAreaRef.current;
+
+    if (!container) return;
+
+    const handleScroll = () => {
+      const distanceFromBottom =
+        container.scrollHeight - container.scrollTop - container.clientHeight;
+
+      setShowScrollButton(distanceFromBottom > 100);
+    };
+
+    container.addEventListener("scroll", handleScroll);
+
+    return () => {
+      container.removeEventListener("scroll", handleScroll);
+    };
+  }, [messages]);
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -70,6 +92,13 @@ function ChatPage() {
       fetchChat();
     }
   }, [chatId, token]);
+
+  const scrollToBottom = () => {
+    messagesAreaRef.current?.scrollTo({
+      top: messagesAreaRef.current.scrollHeight,
+      behavior: "smooth",
+    });
+  };
 
   const handleSendMessage = async () => {
     const trimmedMessage = input.trim();
@@ -129,7 +158,7 @@ function ChatPage() {
       {/* Top Navigation */}
       <header className="chat-page-topbar">
         <div className="chat-page-brand">
-          <span className="chat-brand-icon">C</span>
+          <img src={cipherLogo} alt="Cipher" className="chat-brand-logo" />
         </div>
 
         <div className="chat-page-breadcrumb">
@@ -161,10 +190,14 @@ function ChatPage() {
         ) : (
           <>
             {/* Messages */}
-            <section className="chat-messages-area">
+            <section className="chat-messages-area" ref={messagesAreaRef}>
               {messages.length === 0 ? (
                 <div className="chat-empty-state">
-                  <div className="chat-empty-icon">✦</div>
+                  <img
+                    src={cipherLogo}
+                    alt="Cipher"
+                    className="chat-empty-logo"
+                  />
 
                   <h1>What would you like to learn?</h1>
 
@@ -256,8 +289,22 @@ function ChatPage() {
                   type="button"
                   onClick={handleSendMessage}
                   disabled={!input.trim() || sending}
+                  aria-label="Send message"
                 >
-                  {sending ? "..." : "↑"}
+                  {sending ? (
+                    "..."
+                  ) : (
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M3,20V4l19,8L3,20Zm2-3l11.85-5L5,7v3.5L11,12L5,13.5V17Zm0,0V12V7v3.5v3V17Z" />
+                    </svg>
+                  )}
                 </button>
 
                 {sendError && <p className="chat-error">{sendError}</p>}
@@ -271,6 +318,26 @@ function ChatPage() {
                 Cipher answers using your uploaded study materials.
               </p>
             </div>
+            {showScrollButton && (
+              <button
+                type="button"
+                className="scroll-to-bottom-button"
+                onClick={scrollToBottom}
+                aria-label="Scroll to bottom"
+                title="Scroll to latest message"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  height="24px"
+                  width="24px"
+                  fill="#e3e3e3"
+                  aria-hidden="true"
+                >
+                  <path d="M12,22L5,15l1.4-1.4L11,18.18V2h2V18.18l4.6-4.6L19,15l-7,7Z" />
+                </svg>
+              </button>
+            )}
           </>
         )}
       </main>

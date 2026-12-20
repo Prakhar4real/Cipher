@@ -37,6 +37,61 @@ export const sendMessage = async (req, res) => {
       sources: [],
     });
 
+    // Handle simple conversational messages without invoking RAG
+const normalizedContent = content.trim().toLowerCase();
+
+const conversationalResponses = {
+  greeting: {
+    patterns: [
+      /^(hi|hello|hey|hey there|hi there|hello there)[!.?]*$/i,
+    ],
+    response:
+      "Hello! How can I help you with your uploaded study materials?",
+  },
+
+  acknowledgement: {
+    patterns: [
+      /^(thanks|thank you|thx)[!.?]*$/i,
+    ],
+    response: "You're welcome! Feel free to ask me anything about your study materials.",
+  },
+
+  farewell: {
+    patterns: [
+      /^(bye|goodbye|see you)[!.?]*$/i,
+    ],
+    response: "Goodbye! Happy studying!",
+  },
+};
+
+let conversationalResponse = null;
+
+for (const category of Object.values(conversationalResponses)) {
+  if (category.patterns.some((pattern) => pattern.test(normalizedContent))) {
+    conversationalResponse = category.response;
+    break;
+  }
+}
+
+if (conversationalResponse) {
+  const assistantMessage = await Message.create({
+    chatId: chat._id,
+    role: "assistant",
+    content: conversationalResponse,
+    sources: [],
+  });
+
+  await Chat.updateOne(
+    { _id: chat._id },
+    { $set: { updatedAt: new Date() } },
+  );
+
+  return res.status(201).json({
+    userMessage,
+    assistantMessage,
+  });
+}
+
     try {
       const queryEmbedding = await generateEmbedding(content.trim());
 

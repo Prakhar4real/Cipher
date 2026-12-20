@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import AnimatedDots from "../../components/auth/AnimatedDots";
+import cipherLogo from "../../assets/cipher-logo.webp";
 
 function Login() {
   const [formData, setFormData] = useState({
@@ -72,7 +73,9 @@ function Login() {
       <div className="auth-vignette" />
 
       <div className="auth-card">
-        <div className="auth-logo">C</div>
+        <div className="auth-logo">
+          <img src={cipherLogo} alt="Cipher logo" />
+        </div>
 
         <div className="auth-header">
           <h1>Sign in to Cipher</h1>

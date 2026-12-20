@@ -32,18 +32,6 @@
   letter-spacing: -0.5px;
 }
 
-.brand-icon {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #a78bfa, #7045cf);
-  color: white;
-  font-size: 19px;
-  font-weight: 700;
-}
-
 .topbar-subject {
   color: #aaa4b8;
   font-size: 14px;
@@ -82,20 +70,40 @@
   font-weight: 600;
 }
 
-.new-chat-button,
+/* Sidebar New Chat — Monochrome */
+.new-chat-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: #292929;
+  color: #eeeeee;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Center Start New Chat — Retain Purple */
 .welcome-new-chat-button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
   border: 1px solid rgba(167, 139, 250, 0.18);
-  border-radius: 12px;
+  border-radius: 25px;
   background: rgba(139, 92, 246, 0.13);
   color: #c8b6ff;
   font-size: 13px;
   font-weight: 550;
   cursor: pointer;
   transition: all 0.2s ease;
+  margin: 0 auto;
+  padding: 12px 20px;
 }
 
 .new-chat-button {
@@ -108,7 +116,11 @@
   line-height: 1;
 }
 
-.new-chat-button:hover,
+.new-chat-button:hover {
+  background: #353535;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
 .welcome-new-chat-button:hover {
   background: rgba(139, 92, 246, 0.23);
   border-color: rgba(167, 139, 250, 0.35);
@@ -154,24 +166,16 @@
   margin-top: 17px;
 }
 
-.chat-history-item {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 12px 10px;
-  margin-bottom: 5px;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
 .chat-history-item:hover {
   background: rgba(255, 255, 255, 0.06);
 }
 
 .chat-history-icon {
-  color: #aa91ed;
-  font-size: 17px;
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex-shrink: 0;
+  color: #b0b0b0;
 }
 
 .chat-history-item h3 {
@@ -214,6 +218,9 @@
   font-size: 12px;
   cursor: pointer;
   transition: color 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .back-dashboard-button:hover {
@@ -231,7 +238,13 @@
   justify-content: center;
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 24px;
-  background: #111112;
+  background-color: #050505;
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.1) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
 }
 
 .chat-welcome {
@@ -241,25 +254,14 @@
   text-align: center;
 }
 
-.welcome-icon {
-  width: 62px;
-  height: 62px;
-  display: grid;
-  place-items: center;
-  margin: 0 auto 25px;
-  border: 1px solid rgba(167, 139, 250, 0.2);
-  border-radius: 20px;
-  background: rgba(139, 92, 246, 0.12);
-  color: #b69aff;
-  font-size: 29px;
-}
-
 .chat-welcome h1 {
   margin: 0 0 14px;
   color: #f5f2fa;
-  font-size: clamp(23px, 3vw, 32px);
-  font-weight: 550;
-  letter-spacing: -1px;
+  font-family: "Silkscreen", monospace;
+  font-size: clamp(18px, 2.5vw, 26px);
+  font-weight: 400;
+  letter-spacing: 1px;
+  line-height: 1.6;
 }
 
 .chat-welcome p {
@@ -416,12 +418,6 @@
   color: #b69aff;
 }
 
-.resources-list {
-  flex: 1;
-  min-height: 60px;
-  overflow-y: auto;
-}
-
 .resources-empty {
   padding: 25px 8px;
   text-align: center;
@@ -511,9 +507,11 @@
 }
 
 .resource-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
   flex-shrink: 0;
-  font-size: 17px;
-  color: #e58b8b;
+  color: #d88b8b;
 }
 
 .resource-info {
@@ -822,4 +820,31 @@
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
   color: #918b9c;
+}
+
+/* Cipher Logos */
+.subject-chats-brand-logo {
+  width: 42px;
+  height: 42px;
+  display: block;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.subject-chats-welcome-logo {
+  width: 76px;
+  height: 76px;
+  display: block;
+  object-fit: cover;
+  border-radius: 18px;
+  margin: 0 auto 25px;
+}
+
+.back-dashboard-button .material-symbols-outlined {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+  vertical-align: middle;
 }

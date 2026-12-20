@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import cipherLogo from "../assets/cipher-logo.webp";
 
 function Landing() {
   return (
@@ -13,7 +14,7 @@ function Landing() {
       <section className="hero">
         <div className="hero-content">
           <div className="hero-trust">
-            <span className="trust-dot"></span>
+            <img src={cipherLogo} alt="Cipher logo" className="trust-logo" />
             <span>AI-powered study assistant</span>
           </div>
 

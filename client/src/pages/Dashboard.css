@@ -1,8 +1,4 @@
 .dashboard {
-  --dash-purple: #a855f7;
-  --dash-border: rgba(255, 255, 255, 0.09);
-  --dash-muted: #9995a5;
-
   position: relative;
   display: flex;
   min-height: 100vh;
@@ -88,8 +84,6 @@
   min-height: 100vh;
   margin-left: 285px;
 }
-
-/* Topbar */
 
 /* Topbar */
 
@@ -657,17 +651,24 @@
   width: 100%;
   max-width: 460px;
   padding: 34px;
-  border: 1px solid rgba(192, 132, 252, 0.22);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 22px;
-  background:
-    radial-gradient(
-      circle at 50% 0%,
-      rgba(147, 51, 234, 0.13),
-      transparent 55%
-    ),
-    #111014;
+
+  background: #111111;
+
   box-shadow: 0 25px 100px rgba(0, 0, 0, 0.65);
   animation: subjectModalIn 0.25s ease;
+}
+
+.subject-modal-logo {
+  display: block;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 22px;
+
+  object-fit: cover;
+  border-radius: 14px;
 }
 
 .subject-modal-close {
@@ -687,20 +688,6 @@
 .subject-modal-close:hover {
   background: rgba(255, 255, 255, 0.07);
   color: white;
-}
-
-.subject-modal-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 22px;
-  border: 1px solid rgba(192, 132, 252, 0.3);
-  border-radius: 14px;
-  background: rgba(147, 51, 234, 0.15);
-  color: #c084fc;
-  font-size: 25px;
 }
 
 .subject-modal h2 {
@@ -742,8 +729,8 @@
 }
 
 .subject-modal form input:focus {
-  border-color: #a855f7;
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.12);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
 }
 
 .subject-modal-error {
@@ -780,13 +767,14 @@
 }
 
 .subject-submit-button {
-  border: 1px solid #9333ea;
-  background: linear-gradient(135deg, #9333ea, #6d28d9);
-  color: white;
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #111111;
 }
 
 .subject-submit-button:hover:not(:disabled) {
-  box-shadow: 0 5px 20px rgba(147, 51, 234, 0.3);
+  background: #e5e5e5;
+  border-color: #e5e5e5;
   transform: translateY(-1px);
 }
 
@@ -825,4 +813,41 @@
   .subject-submit-button {
     width: 100%;
   }
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.logout-button svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+.search-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #92929e;
+}
+
+.search-icon svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+/* Delete Subject Modal — Monochrome */
+.rename-modal.delete-modal {
+  background: #111112;
+  background-image: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6);
 }

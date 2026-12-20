@@ -237,8 +237,17 @@ function Dashboard() {
 
         <div className="sidebar-bottom">
           <button className="logout-button" onClick={logout}>
-            <span className="sidebar-icon">↪</span>
-            Logout
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M5,21q-0.83,0-1.41-0.59T3,19V5Q3,4.17 3.59,3.59T5,3h7V5H5V19h7v2H5Zm11-4l-1.38-1.45L17.18,13H9V11h8.18L14.63,8.45L16,7l5,5l-5,5Z" />
+            </svg>
+            <span>Logout</span>
           </button>
         </div>
       </aside>
@@ -247,7 +256,18 @@ function Dashboard() {
       <main className="dashboard-main">
         <header className="dashboard-topbar">
           <div className="dashboard-search">
-            <span>⌕</span>
+            <span className="search-icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M19.6,21l-6.3-6.3q-0.75,0.6-1.72,0.95T9.5,16q-2.72,0-4.61-1.89Q3,12.23 3,9.5Q3,6.77 4.89,4.89T9.5,3t4.61,1.89T16,9.5q0,1.1-0.35,2.07T14.7,13.3L21,19.6L19.6,21ZM9.5,14q1.88,0 3.19-1.31T14,9.5T12.69,6.31T9.5,5T6.31,6.31T5,9.5t1.31,3.19T9.5,14Z" />
+              </svg>
+            </span>
             <input
               type="text"
               placeholder="Search subjects..."
@@ -521,7 +541,11 @@ function Dashboard() {
               ×
             </button>
 
-            <div className="subject-modal-icon">✦</div>
+            <img
+              src={cipherLogo}
+              alt="Cipher logo"
+              className="subject-modal-logo"
+            />
 
             <h2 id="subject-modal-title">Create a Subject</h2>
 

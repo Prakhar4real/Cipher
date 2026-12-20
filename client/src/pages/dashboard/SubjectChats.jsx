@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import "./SubjectChats.css";
+import cipherLogo from "../../assets/cipher-logo.webp";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -297,7 +298,11 @@ function SubjectChats() {
       {/* Top Navigation */}
       <header className="subject-chats-topbar">
         <div className="cipher-brand">
-          <span className="brand-icon">C</span>
+          <img
+            src={cipherLogo}
+            alt="Cipher"
+            className="subject-chats-brand-logo"
+          />
         </div>
 
         <div className="topbar-subject">{subject?.name || "Subject"}</div>
@@ -388,7 +393,19 @@ function SubjectChats() {
               ) : (
                 documents.map((document) => (
                   <div className="resource-item" key={document._id}>
-                    <span className="resource-icon">▤</span>
+                    {document.status !== "processing" && (
+                      <svg
+                        className="resource-icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M7,22q-0.82,0-1.41-0.59T5,20V4Q5,3.17 5.59,2.59T7,2h6.18q0.4 0 0.76,0.15t0.64,0.43l3.85,3.85Q18.7,6.7 18.85,7.06T19,7.82V20q0,0.82-0.59,1.41T17,22H7ZM11,4H7V20H17V10H14q-1.25,0-2.13-0.88T11,7V4Zm2,0V7q0,0.43 0.29,0.71T14,8h3V7.82L13.18,4H13ZM10,19q-0.42,0-0.71-0.29Q9,18.43 9,18t0.29-0.71Q9.58,17 10,17h2q0.43,0 0.71,0.29T13,18t-0.29,0.71T12,19H10Zm0-4q-0.42,0-0.71-0.29T9,14t0.29-0.71Q9.58,13 10,13h4q0.43,0 0.71,0.29T15,14t-0.29,0.71T14,15H10Z" />
+                      </svg>
+                    )}
 
                     <div className="resource-info">
                       <h3 title={document.name}>{document.name}</h3>
@@ -501,7 +518,17 @@ function SubjectChats() {
                             navigate(`/subjects/${subjectId}/chats/${chat._id}`)
                           }
                         >
-                          <span className="chat-history-icon">▤</span>
+                          <svg
+                            className="chat-history-icon"
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 24 24"
+                            width="18"
+                            height="18"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path d="M6,14h8V12H6v2Zm0-3H18V9H6v2ZM6,8H18V6H6V8ZM2,22V4Q2,3.17 2.59,2.59T4,2H20q0.83,0 1.41,0.59T22,4V16q0,0.82-0.59,1.41T20,18H6L2,22Zm3.15-6H20V4H4V17.13L5.15,16ZM4,16V4V16Z" />
+                          </svg>
 
                           <div>
                             <h3>{chat.title}</h3>
@@ -559,14 +586,19 @@ function SubjectChats() {
             className="back-dashboard-button"
             onClick={() => navigate("/dashboard")}
           >
-            ← Back to Dashboard
+            <span className="material-symbols-outlined">arrow_back_ios</span>
+            Back to Dashboard
           </button>
         </aside>
 
         {/* Main Chat Area */}
         <main className="chat-main-area">
           <div className="chat-welcome">
-            <div className="welcome-icon">✦</div>
+            <img
+              src={cipherLogo}
+              alt="Cipher"
+              className="subject-chats-welcome-logo"
+            />
 
             <h1>Welcome to {subject?.name || "your subject"}</h1>
 
