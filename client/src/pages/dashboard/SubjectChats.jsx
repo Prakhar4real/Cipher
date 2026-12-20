@@ -88,6 +88,14 @@ function SubjectChats() {
       return;
     }
 
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+    if (file.size > MAX_FILE_SIZE) {
+      setUploadError("PDF size cannot exceed 10 MB.");
+      event.target.value = "";
+      return;
+    }
+
     setUploading(true);
     setUploadError("");
 
@@ -313,6 +321,36 @@ function SubjectChats() {
               <span>+</span>
               Add Resources
             </button>
+
+            <details className="upload-guidelines">
+              <summary>
+                <span></span>
+                PDF Upload Guidelines
+              </summary>
+
+              <div className="upload-guidelines-content">
+                <p>
+                  Before uploading, make sure your PDF meets these requirements:
+                </p>
+
+                <ul>
+                  <li>PDF format only</li>
+                  <li>
+                    Maximum file size: <strong>10 MB</strong>
+                  </li>
+                  <li>
+                    Maximum length: <strong>100 pages</strong>
+                  </li>
+                  <li>Text-based PDFs only</li>
+                </ul>
+
+                <div className="upload-guidelines-note">
+                  Scanned or image-based PDFs are not currently supported.
+                  Documents containing excessive text may exceed our processing
+                  limit.
+                </div>
+              </div>
+            </details>
 
             {uploading && (
               <div className="upload-status">

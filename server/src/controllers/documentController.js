@@ -5,6 +5,8 @@ import { uploadFile, deleteFile } from "../services/storageService.js";
 import { ingestDocument } from "../services/ingestionService.js";
 
 export const uploadDocument = async (req, res) => {
+  let filePath;
+  
   try {
     const { subjectId } = req.body;
 
@@ -31,7 +33,7 @@ export const uploadDocument = async (req, res) => {
       });
     }
 
-    const filePath = `${req.user.userId}/${subjectId}/${Date.now()}-${req.file.originalname}`;
+    filePath = `${req.user.userId}/${subjectId}/${Date.now()}-${req.file.originalname}`;
 
     await uploadFile(req.file.buffer, filePath, req.file.mimetype);
 
@@ -42,7 +44,17 @@ export const uploadDocument = async (req, res) => {
       status: "uploaded",
     });
 
-    await ingestDocument(document._id);
+    try {
+      await ingestDocument(document._id);
+    } catch (ingestionError) {
+      try {
+        await deleteFile(filePath);
+      } catch (cleanupError) {
+        console.error("Failed to clean up uploaded PDF:", cleanupError);
+      }
+
+      throw ingestionError;
+    }
 
     const processedDocument = await Document.findById(document._id);
 
@@ -54,7 +66,7 @@ export const uploadDocument = async (req, res) => {
     console.error("Upload document error:", error);
 
     return res.status(500).json({
-      message: "Server error",
+      message: error.message || "Failed to upload and process PDF.",
     });
   }
 };

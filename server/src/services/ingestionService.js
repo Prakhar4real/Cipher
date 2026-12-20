@@ -27,7 +27,19 @@ export const ingestDocument = async (documentId) => {
       text: cleanText(page.text),
     }));
 
+    if (pages.length > 100) {
+      throw new Error(
+        "PDF exceeds the maximum limit of 100 pages. Please upload a smaller PDF.",
+      );
+    }
+
     const chunks = createChunks(pages);
+
+    if (chunks.length > 80) {
+      throw new Error(
+        "PDF contains too much text. The maximum supported limit is 80 chunks.",
+      );
+    }
 
     if (chunks.length === 0) {
       throw new Error("No readable text found in PDF");
