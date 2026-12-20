@@ -1,4 +1,3 @@
-import Navbar from "../components/landing/Navbar";
 import { Link } from "react-router-dom";
 
 function Landing() {
@@ -10,8 +9,6 @@ function Landing() {
           type="video/mp4"
         />
       </video>
-
-      <Navbar />
 
       <section className="hero">
         <div className="hero-content">

@@ -4,13 +4,13 @@ import { useAuth } from "../context/AuthContext";
 import "./Dashboard.css";
 import "./dashboard/SubjectActions.css";
 import { useNavigate } from "react-router-dom";
+import cipherLogo from "../assets/cipher-logo.webp";
 
 const API_URL = "http://localhost:5000/api";
 
 function Dashboard() {
   const { user, token, logout } = useAuth();
 
-  const [activePage, setActivePage] = useState("Home");
   const [search, setSearch] = useState("");
 
   const [subjects, setSubjects] = useState([]);
@@ -231,28 +231,9 @@ function Dashboard() {
       {/* Sidebar */}
       <aside className="dashboard-sidebar">
         <div className="dashboard-brand">
-          <div className="brand-logo">C</div>
+          <img src={cipherLogo} alt="Cipher logo" className="brand-logo" />
           <span>Cipher</span>
         </div>
-
-        <nav className="sidebar-nav">
-          {[
-            { name: "Home", icon: "⌂" },
-            { name: "Subjects", icon: "▱" },
-            { name: "Chat", icon: "▢" },
-          ].map((item) => (
-            <button
-              key={item.name}
-              className={`sidebar-link ${
-                activePage === item.name ? "active" : ""
-              }`}
-              onClick={() => setActivePage(item.name)}
-            >
-              <span className="sidebar-icon">{item.icon}</span>
-              {item.name}
-            </button>
-          ))}
-        </nav>
 
         <div className="sidebar-bottom">
           <button className="logout-button" onClick={logout}>
@@ -269,17 +250,13 @@ function Dashboard() {
             <span>⌕</span>
             <input
               type="text"
-              placeholder="Search subjects or chats..."
+              placeholder="Search subjects..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
 
           <div className="topbar-actions">
-            <button className="notification-button" aria-label="Notifications">
-              ♧
-            </button>
-
             <button className="profile-avatar" title={user?.name || "Profile"}>
               {firstName.charAt(0).toUpperCase()}
             </button>
@@ -319,7 +296,11 @@ function Dashboard() {
               </div>
             ) : subjects.length === 0 ? (
               <div className="empty-state">
-                <div className="empty-state-icon">✦</div>
+                <img
+                  src={cipherLogo}
+                  alt="Cipher logo"
+                  className="empty-state-logo"
+                />
 
                 <h2>LET'S DIVE IN!</h2>
 
