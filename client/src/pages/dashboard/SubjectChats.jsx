@@ -4,7 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import "./SubjectChats.css";
 import cipherLogo from "../../assets/cipher-logo.webp";
 
-const API_URL = "http://localhost:5000/api";
+import API_URL from "../../config/api";
 
 function SubjectChats() {
   const { subjectId } = useParams();

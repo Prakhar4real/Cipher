@@ -6,7 +6,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import cipherLogo from "../../assets/cipher-logo.webp";
 
-const API_URL = "http://localhost:5000/api";
+import API_URL from "../../config/api";
 
 function ChatPage() {
   const { subjectId, chatId } = useParams();

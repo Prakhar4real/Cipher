@@ -6,7 +6,7 @@ import "./dashboard/SubjectActions.css";
 import { useNavigate } from "react-router-dom";
 import cipherLogo from "../assets/cipher-logo.webp";
 
-const API_URL = "http://localhost:5000/api";
+import API_URL from "../config/api";
 
 function Dashboard() {
   const { user, token, logout } = useAuth();
