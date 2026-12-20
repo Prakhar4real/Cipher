@@ -58,7 +58,7 @@ function Login() {
       }
 
       login(data.token, data.user);
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       setError("Unable to connect to the server. Please try again.");
     } finally {
