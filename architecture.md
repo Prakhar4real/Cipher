@@ -1,161 +1,371 @@
-# Architecture — Cipher
+# Cipher — System Architecture
 
-## 1. Tech Stack
+## 1. Project Overview
 
-- **Frontend:** React
-- **Backend:** Node.js + Express
-- **Database:** MongoDB (core app data — users, subjects, documents, chats, messages)
-- **Vector Store:** MongoDB Atlas Vector Search (runs on the same free M0 cluster as the primary DB — no separate vector database needed, no extra software cost)
-- **File Storage:** Supabase Storage — used strictly as an object-storage layer for raw PDF files. Supabase's other services (Postgres, Auth, Edge Functions, Realtime) are deliberately NOT used, to avoid overlap with MongoDB/Express responsibilities.
-- **Text Extraction:** pdf-parse — operates on an in-memory Buffer; PDFs are never written to Render's local filesystem, since it's ephemeral (wiped on spin-down/restart/redeploy). Known limitation: does not handle scanned/image-based PDFs or complex multi-column layouts — acceptable since OCR is explicitly out of v1 scope.
-- **Embeddings:** Gemini embedding-001
-- **LLM:** Gemini 2.5 Flash
-- **Deployment/Hosting:** Render (frontend + backend), free tier
+Cipher is a full-stack AI-powered study assistant that allows users to organize their study materials into subject-specific workspaces, upload PDF documents, and ask questions about their content.
 
-### Deployment Design Notes
+It uses Retrieval-Augmented Generation (RAG) to retrieve relevant passages from uploaded documents and provide AI-generated answers with document and page references.
 
-- **Cold starts:** Render's free tier spins down the backend after ~15 minutes of inactivity; the next request triggers a restart taking up to ~1 minute. This is not hidden from the user — the frontend shows an explicit "Connecting to backend... may take up to ~1 minute" state, with a health-check/retry mechanism rather than assuming the backend is immediately available.
-- **No keep-alive pings:** Deliberately not using a cron job to ping the backend and prevent sleep — this would mask a real free-tier constraint rather than design around it, and demonstrates nothing about engineering ability.
-- **Data ownership boundaries (no overlap):**
-  - MongoDB Atlas → Users, Subjects, Documents (metadata), Chunks, Embeddings, Chat, Messages, Vector Search
-  - Express → Authentication/authorization
-  - Supabase Storage → raw PDF files only
+## 2. Technology Stack
 
-## 2. User Flow
+### Frontend
+- React 19
+- Vite 8
+- React Router 7
+- React Markdown
+- Remark GFM
+- Three.js
 
-1. User lands on landing page → clicks "Explore Cipher"
-2. User authenticates (login/signup)
-3. User enters homepage → opens sidebar → "Create Subject+"
-4. User creates a subject → opens it → a dedicated chat for that subject is displayed
-5. User uploads a document to the subject
-   - Document appears in the list with a "Processing..." badge and loader
-   - Subject page remains usable; chat input is disabled only for that document until indexing completes
-   - Message shown: *"Your document is being prepared for AI search. This usually takes less than a minute."*
-   - On completion, badge changes to **Ready**, chat becomes available
-6. User asks questions in chat and receives grounded, cited answers
-7. On error (e.g. failed processing): *"Error processing, retry again"*
+### Backend
+- Node.js
+- Express 5
+- JWT authentication
+- bcryptjs for password hashing
+- Multer for file uploads
 
-## 3. Pipelines
+### Database and Storage
+- **MongoDB Atlas:** Stores users, subjects, documents, chunks, chats, and messages.
+- **Mongoose:** MongoDB object modeling.
+- **MongoDB Atlas Vector Search:** Performs similarity search over stored document embeddings.
+- **Supabase Storage:** Stores uploaded PDF files.
 
-### (a) Ingestion Pipeline
-Triggered automatically in the background when a document is uploaded.
+### AI and Document Processing
+- **PDF Extraction:** pdf-parse
+- **Embeddings:** Google Gemini `gemini-embedding-001` (3072 dimensions).
+- **LLM:** Google Gemini `gemini-3.5-flash-lite`.
 
-```
-Upload PDF
-   → Store file (Supabase)
-   → Create Document record (status: Processing)
-   → Return response immediately (frontend shows "Processing...")
-   → [Background]
-   → Extract text
-   → Clean text
-   → Chunk text
-   → Generate embeddings for each chunk
-   → Store chunks + embeddings in vector store
-   → Update Document status → Ready
-```
+### Deployment
+- **Frontend:** Vercel
+- **Backend:** Render
+- **Database:** MongoDB Atlas
+- **File Storage:** Supabase Storage
 
-### (b) Retrieval Pipeline
-Triggered on every user question, after ingestion is complete.
+## 3. System Architecture
 
-```
-User submits question
-   → Embed question
-   → Vector search against document's stored chunks
-   → Retrieve top-matching chunks
-   → Send question + chunks to LLM
-   → LLM generates answer grounded in retrieved chunks
-   → Return answer + citations (document/page) to frontend
-```
+Cipher consists of three primary application layers:
 
-## 4. Core Entities
+1. **Frontend:** React application responsible for authentication, subject management, document uploads, chat interactions, and displaying AI responses.
+2. **Backend:** Express API responsible for authentication, authorization, database operations, document ingestion, retrieval, and AI integration.
+3. **External Services:** MongoDB Atlas, Supabase Storage, and Google Gemini provide database, file storage, embedding, and language-model capabilities.
 
-**User**
-- userId
-- name
-- email
-- password (hashed)
-- createdAt
+### Data Ownership
 
-**Subject**
-- subjectId
-- ownerUserId
-- subjectName
-- createdAt
+| Service | Responsibility |
+|---|---|
+| React + Vite | User interface and client-side interactions |
+| Express | API, authentication, authorization, and application logic |
+| MongoDB Atlas | Application data, chunks, embeddings, and vector search |
+| Supabase Storage | Raw PDF file storage |
+| Google Gemini | Embedding generation and answer generation |
 
-**Document**
-- documentId
-- subjectId
-- fileName
-- storageUrl
-- status (Processing / Ready / Failed)
-- uploadedAt
+## 4. Authentication and User Flow
 
-**Chunk**
-- chunkId
-- documentId
-- chunkText
-- embedding
-- pageNumber
-- chunkIndex
+1. User visits the landing page.
+2. User registers or logs in.
+3. Backend validates credentials and issues a JWT.
+4. Authenticated user accesses the dashboard.
+5. User creates and manages subject-specific workspaces.
+6. User uploads PDF documents within a subject.
+7. Backend processes the uploaded document and indexes its content.
+8. User creates or opens a chat within the subject.
+9. User asks questions about uploaded documents.
+10. Cipher retrieves relevant passages and generates an answer with source references.
+11. Chat messages are stored and can be revisited later.
 
-**Chat**
-- chatId
-- subjectId
-- createdAt
-- updatedAt
+Protected API routes use JWT authentication middleware.
 
-**Message**
-- messageId
-- chatId
-- sender (user / ai)
-- message
-- citations
+## 5. PDF Ingestion Pipeline
 
-## 5. API Endpoints
+Document ingestion is initiated when an authenticated user uploads a PDF.
 
-**User**
-- `POST /api/register`
-- `POST /api/login`
-- `GET /api/user`
+The current implementation processes the document synchronously within the upload request.
 
-**Subject**
-- `POST /api/subjects`
-- `GET /api/subjects`
-- `PUT /api/subjects/:subjectId`
-- `DELETE /api/subjects/:subjectId`
+### Pipeline
 
-**Document**
-- `POST /api/subjects/:subjectId/documents`
-- `GET /api/subjects/:subjectId/documents`
-- `GET /api/documents/:documentId`
-- `GET /api/documents/:documentId/status`
-- `DELETE /api/documents/:documentId`
-
-**Chat**
-- `GET /api/subjects/:subjectId/chat`
-- `DELETE /api/chat/:chatId`
-
-**Message**
-- `GET /api/chat/:chatId/messages`
-- `POST /api/chat/:chatId/messages`
-
-## 6. Folder Structure (proposed — not yet built)
-
-```
-/cipher
-  /client        → React frontend
-  /server
-    /models      → Mongoose schemas (User, Subject, Document, Chunk, Chat, Message)
-    /routes      → Express route definitions
-    /controllers → Request handlers / business logic
-    /services    → Ingestion pipeline, retrieval pipeline, embedding calls
-    /middleware  → Auth middleware, error handling
-    /config      → DB connection, env config
-  PLANNING.md
-  PRD.md
-  Architecture.md
-  Phases.md
-  README.md
+```text
+PDF Upload
+    |
+    v
+Validate Request and Subject Ownership
+    |
+    v
+Upload PDF to Supabase Storage
+    |
+    v
+Create Document Record in MongoDB
+    |
+    v
+Set Document Status: Processing
+    |
+    v
+Download PDF from Supabase Storage
+    |
+    v
+Extract Text Using pdf-parse
+    |
+    v
+Clean Extracted Text
+    |
+    v
+Page-aware Text Chunking
+    |
+    v
+Generate Gemini Embeddings
+    |
+    v
+Store Chunks and Embeddings in MongoDB
+    |
+    v
+Set Document Status: Ready
+    |
+    v
+Return Response to Frontend
 ```
 
-> Note: This structure is a starting proposal, not locked. 
+### Processing Details
+
+- Uploaded PDFs are stored in Supabase Storage.
+- PDF processing uses an in-memory Buffer.
+- Extracted text is cleaned before chunking.
+- Text is divided into page-aware chunks.
+- Each chunk receives an embedding generated using Gemini.
+- Chunk text, page number, chunk index, document reference, and embedding are stored in MongoDB.
+- Document status is updated to `ready` after successful ingestion.
+
+### Document Statuses
+
+| Status | Meaning |
+|---|---|
+| `uploaded` | Document record created |
+| `processing` | Document ingestion is in progress |
+| `ready` | Document successfully indexed |
+| `failed` | Document ingestion encountered an error |
+
+### Current Processing Limits
+
+- Maximum PDF size: 10 MB.
+- Maximum PDF pages: 100.
+- Maximum chunks per document: 80.
+- Target chunk size: 1200 characters.
+- Chunk overlap: 200 characters.
+
+Scanned/image-only PDFs are not supported because OCR is not implemented.
+
+## 6. Retrieval and Question Answering Pipeline
+
+The retrieval pipeline runs whenever a user submits a question in a chat.
+
+### Pipeline
+
+```text
+User Submits Question
+    |
+    v
+Generate Question Embedding
+    |
+    v
+MongoDB Atlas Vector Search
+    |
+    v
+Retrieve Top 5 Relevant Chunks
+    |
+    v
+Prepare Question + Retrieved Context
+    |
+    v
+Send to Gemini LLM
+    |
+    v
+Generate Context-Based Answer
+    |
+    v
+Store Message and Source References
+    |
+    v
+Return Response to Frontend
+```
+
+### Retrieval Details
+
+- The user's question is converted into an embedding using Gemini.
+- MongoDB Atlas Vector Search retrieves the five most relevant chunks.
+- Retrieval is scoped to the relevant document or subject context as implemented by the backend.
+- Retrieved passages and the question are passed to the Gemini language model.
+- The model is instructed to answer using the retrieved document context.
+- Source metadata, including document name, page number, and chunk index, is stored alongside the assistant message.
+
+**Important:** Cipher is designed to produce context-based answers. However, retrieval and LLM generation do not guarantee perfect factual accuracy or complete grounding.
+
+Previous chat history is not included in the generation request; each question is processed independently.
+
+## 7. Database Models
+
+Cipher uses six primary Mongoose models.
+
+### User
+- `name`
+- `email`
+- `password` (hashed)
+- `createdAt`
+- `updatedAt`
+
+### Subject
+- `name`
+- `userId` (reference to User)
+- `createdAt`
+- `updatedAt`
+
+### Document
+- `name`
+- `subjectId` (reference to Subject)
+- `storagePath`
+- `status`
+- `createdAt`
+- `updatedAt`
+
+### Chunk
+- `documentId` (reference to Document)
+- `pageNumber`
+- `chunkIndex`
+- `text`
+- `embedding`
+- `createdAt`
+- `updatedAt`
+
+### Chat
+- `subjectId` (reference to Subject)
+- `title`
+- `createdAt`
+- `updatedAt`
+
+### Message
+- `chatId` (reference to Chat)
+- `role` (`user` or `assistant`)
+- `content`
+- `sources`
+- `createdAt`
+- `updatedAt`
+
+Each source reference can contain:
+- `documentId`
+- `documentName`
+- `pageNumber`
+- `chunkIndex`
+
+## 8. API Overview
+
+All protected endpoints require JWT authentication.
+
+### Authentication
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Authenticate a user |
+
+### Subjects
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/subjects` | Create a subject |
+| GET | `/api/subjects` | Get all user subjects |
+| GET | `/api/subjects/:id` | Get a subject |
+| PUT | `/api/subjects/:id` | Update a subject |
+| DELETE | `/api/subjects/:id` | Delete a subject |
+
+### Documents
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/documents` | Upload and process a PDF |
+| GET | `/api/documents/subject/:subjectId` | Get documents belonging to a subject |
+| GET | `/api/documents/:id` | Get document details |
+| DELETE | `/api/documents/:id` | Delete a document |
+
+### Chats
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/chats` | Create a chat |
+| GET | `/api/chats/subject/:subjectId` | Get chats belonging to a subject |
+| GET | `/api/chats/:id` | Get a chat |
+| PUT | `/api/chats/:id` | Rename a chat |
+| DELETE | `/api/chats/:id` | Delete a chat |
+| POST | `/api/chats/:chatId/messages` | Send a message and generate an AI response |
+
+## 9. Project Structure
+
+```text
+Cipher/
+├── client/
+│   ├── public/
+│   ├── screenshots/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── config/
+│   │   ├── context/
+│   │   ├── pages/
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   └── package.json
+│
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   └── server.js
+│   └── package.json
+│
+├── README.md
+└── .gitignore
+```
+
+## 10. Vector Search Configuration
+
+MongoDB Atlas Vector Search is used to retrieve semantically relevant document chunks.
+
+The vector index is configured with:
+
+| Property | Value |
+|---|---|
+| Index name | `vector_index` |
+| Collection | `chunks` |
+| Vector field | `embedding` |
+| Dimensions | 3072 |
+| Similarity | Cosine |
+| Filter field | `documentId` |
+
+The index runs on the same MongoDB Atlas cluster as the application's primary database.
+
+## 11. Deployment Considerations
+
+### Frontend
+The React application is deployed on Vercel.
+
+### Backend
+The Express API is deployed on Render.
+
+The backend uses environment variables for database credentials, JWT configuration, Supabase credentials, and the Gemini API key.
+
+### Cold Starts
+The backend is hosted on Render's free tier and may experience cold starts after periods of inactivity. The first request after inactivity can take longer while the service starts.
+
+### File Storage
+PDF files are stored in Supabase Storage rather than relying on the backend's local filesystem.
+
+## 12. Current Limitations
+
+- Scanned/image-only PDFs are unsupported; OCR is not implemented.
+- PDF uploads are limited to 10 MB and 100 pages.
+- Each document can contain a maximum of 80 chunks.
+- Document ingestion is synchronous.
+- Previous chat history is not included in LLM generation.
+- AI-generated answers may contain inaccuracies despite context-based prompting.
+- No automated backend test suite is currently implemented.
+- API rate limiting is not currently implemented.

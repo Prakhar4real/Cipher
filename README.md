@@ -11,7 +11,7 @@ Cipher is a full-stack AI study assistant that helps students organize their stu
 - **Authentication:** JWT-based registration and login with hashed passwords.
 - **Subject Workspaces:** Create, rename, and delete subject-specific workspaces.
 - **PDF Uploads:** Upload PDF documents that are extracted, chunked, and converted into embeddings.
-- **Grounded Chat:** Ask questions and receive answers generated from relevant passages retrieved from your uploaded materials.
+- **Grounded Chat:** Ask questions and receive answers based on relevant passages retrieved from uploaded study materials.
 - **Source References:** View document names and page numbers associated with retrieved passages.
 - **Chat History:** Create multiple chats within a subject, rename them, and revisit previous conversations.
 
@@ -78,6 +78,8 @@ Generated Answer + Source References
 ```
 
 Retrieval is restricted to documents belonging to the currently selected subject. The retrieved passages are provided to the generation model as context, with instructions to answer using the supplied material.
+
+If the retrieved material does not provide sufficient information, Cipher is instructed to communicate that limitation rather than rely on its general knowledge.
 
 ---
 
@@ -191,6 +193,8 @@ The backend runs at:
 ```text
 http://localhost:5000
 ```
+
+**Security Note:** Never commit your `.env` files or expose API keys, database credentials, or JWT secrets publicly.
 
 ### 4. Set Up the Frontend
 
